@@ -6,4 +6,4 @@
  */
 export { apply } from "./plugin.js";
 export const name = "dsh-handy";
-export const inject = ["slots", "locale"];
+export const inject = ["slots", "locale", "uiSession.sessionStatus"];

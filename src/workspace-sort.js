@@ -7,8 +7,8 @@ export function installWorkspaceSort(ctx) {
     const readSnapshots = () => {
       const sessions = ctx.get("sessions");
       const workspaces = ctx.get("workspaces");
-      const statuses =
-        ctx.get("uiSession")?.sessionStatus?.getSnapshot?.() ?? new Map();
+      const statusSource = ctx.get("uiSession.sessionStatus");
+      const statuses = statusSource?.getSnapshot?.() ?? new Map();
       return {
         list: sessions?.list?.getSnapshot?.(),
         workspaces: workspaces?.list?.getSnapshot?.(),
@@ -134,7 +134,7 @@ export function installWorkspaceSort(ctx) {
     observer.observe(document.body, { childList: true, subtree: true });
     const sessions = ctx.get("sessions");
     const workspaces = ctx.get("workspaces");
-    const statusSource = ctx.get("uiSession")?.sessionStatus;
+    const statusSource = ctx.get("uiSession.sessionStatus");
     const disposers = [
       sessions?.list?.subscribe?.(schedule),
       workspaces?.list?.subscribe?.(schedule),

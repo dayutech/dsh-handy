@@ -120,16 +120,16 @@ dsh plugin --profile desktop add D:\path\to\dsh-handy
 
 如果使用 CLI profile，把 `desktop` 换成实际 profile 名。安装后重启对应的 Harness 进程并刷新页面。
 
-> 最新版本 `0.8.2`，要求 DSH `>=0.2.1-rc.3 <0.2.3-0`；npm 包与 GitHub 仓库内容一致。
+> 本版本 `0.8.3`，要求 DSH `^0.3.0-rc.4`。
 
 也可以在 `~/.dsh/profiles/<profile>/package.json` 中把本包加入依赖，并确保 `dsh.profile.bundles` 包含 `dsh-handy`。
 
 ## 兼容性
 
 - 运行平台：DSH Web 客户端。
-- 插件包声明 `engines.dsh`：`>=0.2.1-rc.3 <0.2.3-0`。
-- 当前在 DSH `0.2.2-rc.1` 上构建和验证（0.2.1 系列同样在范围内）。
-- 0.2.2 起 DSH 以 `engines.dsh` 为准判断第三方插件兼容性；声明范围不覆盖当前版本时，整个 bundle 层会被跳过并把插件行标记为不兼容，表现为插件「装了但完全没反应」。
+- 插件包声明 `engines.dsh`：`^0.3.0-rc.4`。
+- 当前在 DSH `0.3.0-rc.4` 上构建和验证（React 19 运行时、`uiSession.sessionStatus` 独立服务、`popupSelect` 无 `searchMode`）。
+- DSH 以 `engines.dsh` 为准判断第三方插件兼容性；声明范围不覆盖当前版本时，整个 bundle 层会被跳过并把插件行标记为不兼容，表现为插件「装了但完全没反应」。
 - 通过 `dsh.bundle.patch` 挂载 Host 半部分；浏览器半部分由 `dsh.client.platform: "web"` 和 `dsh.client.inject` 声明。
 - 不依赖额外 npm 运行时包；官方 DSH 客户端包由宿主提供。
 

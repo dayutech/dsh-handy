@@ -212,7 +212,6 @@ function apply(ctx) {
           },
           ui: {
             kind: "popupSelect",
-            searchMode: "fuzzy-label",
             searchLabels: () => ({
               placeholder: t("fork.search"),
               empty: t("fork.empty"),

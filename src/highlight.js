@@ -1,5 +1,5 @@
 /** Session highlight star, menu entry, row observer, and cross-window sync. */
-import { h } from "./runtime.js";
+import { h, STORAGE_KEY } from "./runtime.js";
 import { state, store, commit, useHandy, loadState } from "./state.js";
 import { MenuRow, useMenuItemClose } from "./shared-ui.js";
 function StarButton({ sessionId, store, actions, t }) {
