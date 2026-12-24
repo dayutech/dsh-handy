@@ -130,7 +130,9 @@ const zh = {
   },
   search: {
     title: "搜索当前会话",
-    trigger: "搜索会话消息（Ctrl+F）",
+    trigger: "搜索会话消息",
+    triggerWithKeys: "搜索会话消息（{keys}）",
+    shortcutLabel: "搜索当前会话消息",
     placeholder: "搜索用户提示词或 AI 回复…",
     loading: "正在搜索…",
     noResults: "没有匹配的消息",
@@ -323,7 +325,9 @@ const en = {
   },
   search: {
     title: "Search this session",
-    trigger: "Search session messages (Ctrl+F)",
+    trigger: "Search session messages",
+    triggerWithKeys: "Search session messages ({keys})",
+    shortcutLabel: "Search messages in this session",
     placeholder: "Search user prompts or AI replies…",
     loading: "Searching…",
     noResults: "No matching messages",

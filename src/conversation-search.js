@@ -20,6 +20,8 @@ import {
 const HIGHLIGHT_NAME = "handy-conversation-search";
 const HIT_CLASS = "hy-search-hit";
 const PANEL_WIDTH = 430;
+/** Editable shortcut command id visible in DSH Settings → Shortcuts. */
+const SEARCH_SHORTCUT_ID = "handy.conversationSearch";
 
 const INITIAL_SEARCH = Object.freeze({
   open: false,
@@ -444,34 +446,67 @@ function CloseIcon() {
 }
 
 /**
- * Install the Ctrl/Cmd+F shortcut for the chat view.
+ * Register the conversation-search command with DSH's shortcut service so it
+ * appears in Settings → Shortcuts and follows the user's keybinding edits.
+ *
+ * Desktop defaults use Ctrl+F (⌘F on macOS). Web profiles stay unbound by
+ * default because DSH rejects single-modifier browser shortcuts such as
+ * Ctrl+F as editable web bindings; users can assign an allowed combination
+ * in the shortcut settings or use the header search button.
  * @param ctx - plugin client context.
- * @returns effect disposer.
+ * @param t - plugin localized translator.
+ * @returns injection disposer.
  */
-function installConversationSearch(ctx) {
-  return ctx.effect(() => {
-    if (typeof document === "undefined") return () => {};
-    const onKeyDown = (event) => {
-      if (event.isComposing || event.keyCode === 229) return;
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey)
-        return;
-      if (String(event.key).toLocaleLowerCase() !== "f") return;
-      // Leave Ctrl+F native outside the chat transcript (e.g. notebook).
-      if (!chatViewVisible()) return;
-      const sessionId = visibleTriggerSessionId(ctx);
-      if (typeof sessionId !== "string" || sessionId === "") return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation?.();
-      openConversationSearch(sessionId);
-    };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown, true);
-      activeJump += 1;
-      clearSearchTarget();
-    };
-  }, "dsh-handy: conversation search shortcut");
+function installConversationSearch(ctx, t) {
+  return ctx.inject(["shortcuts"], (shortcutCtx) => {
+    shortcutCtx.effect(() => {
+      const shortcuts = shortcutCtx.get("shortcuts");
+      if (typeof shortcuts?.register !== "function") return () => {};
+      try {
+        return shortcuts.register({
+          id: SEARCH_SHORTCUT_ID,
+          label: () => t("search.shortcutLabel"),
+          aliases: [
+            "搜索当前会话",
+            "搜索消息",
+            "search messages",
+            "find in conversation",
+            "conversation search",
+          ],
+          defaults: {
+            "desktop:macos": { code: "KeyF", modifiers: ["primary"] },
+            "desktop:windows": { code: "KeyF", modifiers: ["primary"] },
+            "desktop:linux": { code: "KeyF", modifiers: ["primary"] },
+          },
+          regions: ["page", "editable"],
+          modals: [],
+          resolve: (context) => {
+            // Keep native browser find for modals, terminals, and the right
+            // sidebar (document preview / terminal). Desktop bindings are
+            // dispatched with priority, so check the context explicitly.
+            if (context?.modal !== null && context?.modal !== undefined)
+              return { status: "pass" };
+            if (context?.region === "terminal") return { status: "pass" };
+            const target = context?.target;
+            if (target?.closest?.(".xterm, [data-sidebar-right-session]"))
+              return { status: "pass" };
+            // Leave the shortcut native outside the chat transcript (notebook).
+            if (!chatViewVisible()) return { status: "pass" };
+            const sessionId = visibleTriggerSessionId(ctx);
+            if (typeof sessionId !== "string" || sessionId === "")
+              return { status: "pass" };
+            return {
+              status: "handled",
+              run: () => openConversationSearch(sessionId),
+            };
+          },
+        });
+      } catch (error) {
+        console.warn("dsh-handy: search shortcut registration failed", error);
+        return () => {};
+      }
+    }, "dsh-handy: conversation search shortcut");
+  });
 }
 
 /**
@@ -876,6 +911,35 @@ function ConversationSearchPanel({ handySearchContext, t }) {
 }
 
 /**
+ * Current keycap label of the search command from the shortcut catalog.
+ * Empty when the command is unbound (for example on Web by default).
+ * @param ctx - plugin client context.
+ * @returns formatted shortcut keys such as "Ctrl+F" or "⌘F".
+ */
+function useSearchShortcutKeys(ctx) {
+  const subscribeRef = useRef(null);
+  if (subscribeRef.current === null) {
+    subscribeRef.current = (listener) => {
+      const catalog = ctx?.get?.("shortcuts")?.catalog;
+      return typeof catalog?.subscribe === "function"
+        ? catalog.subscribe(listener)
+        : () => {};
+    };
+  }
+  return useSyncExternalStore(
+    subscribeRef.current,
+    () => {
+      const rows = ctx?.get?.("shortcuts")?.catalog?.getSnapshot?.();
+      const row = Array.isArray(rows)
+        ? rows.find((candidate) => candidate.id === SEARCH_SHORTCUT_ID)
+        : undefined;
+      return Array.isArray(row?.keys) ? row.keys.join("") : "";
+    },
+    () => "",
+  );
+}
+
+/**
  * Compact header trigger. The panel itself lives in `shell.overlay` (see
  * ConversationSearchPanel) so it can open in any session and is positioned
  * next to this button instead of inside the clipped header.
@@ -894,6 +958,11 @@ function ConversationSearch({ sessionId, handySearchContext, t }) {
   const active = search.open && search.sessionId === resolvedSessionId;
   const triggerRef = useRef(null);
   const tokenRef = useRef(null);
+  const shortcutKeys = useSearchShortcutKeys(ctx);
+  const triggerLabel =
+    shortcutKeys === ""
+      ? t("search.trigger")
+      : fmt(t, "search.triggerWithKeys", { keys: shortcutKeys });
   if (tokenRef.current === null) tokenRef.current = {};
 
   useEffect(() => {
@@ -914,8 +983,8 @@ function ConversationSearch({ sessionId, handySearchContext, t }) {
       type: "button",
       className: "hy-search-trigger",
       "data-handy-search-trigger": "true",
-      title: t("search.trigger"),
-      "aria-label": t("search.trigger"),
+      title: triggerLabel,
+      "aria-label": triggerLabel,
       "aria-expanded": active,
       onClick: () => openConversationSearch(resolvedSessionId),
     },
@@ -931,4 +1000,5 @@ export {
   openConversationSearch,
   closeConversationSearch,
   jumpToResult,
+  SEARCH_SHORTCUT_ID,
 };

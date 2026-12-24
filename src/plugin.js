@@ -70,7 +70,7 @@ function apply(ctx) {
   });
   installForkCopy(ctx, actions);
   installComposerHistory(ctx);
-  installConversationSearch(ctx);
+  installConversationSearch(ctx, t);
   ctx.effect(
     () => () => {
       closeActiveMenu();

@@ -10,7 +10,7 @@ A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-infor
 - **Key-information panel** — a draggable per-session panel for targets, SSH/Web/database credentials, and free-form notes. It stays inside the conversation column, follows the column when the right sidebar opens, supports per-item injection, and keeps inject/copy/delete actions visible when an item is collapsed. The collapsed badge can be right-dragged.
 - **Fork inheritance** — native fork and `/fork` copy the source session's notebook and key information, including collapsed-item and panel-position state.
 - **Composer history** — `↑` in an empty composer recalls sent messages of the current session; `↓` walks forward and restores the pre-history draft. Editing leaves history mode.
-- **In-session message search** — press `Ctrl+F` (`⌘F` on macOS) on the chat page or use the header search button to find user prompts and AI replies (reasoning excluded), then jump to the matching turn; folded reply groups open automatically.
+- **In-session message search** — press `Ctrl+F` (`⌘F` on macOS; changeable in Settings → Shortcuts) on the chat page or use the header search button to find user prompts and AI replies (reasoning excluded), then jump to the matching turn; folded reply groups open automatically.
 - **Workspace session groups** — logical folders under a workspace, with up to three levels of nesting and drag-to-group support.
 - **Session highlighting** — star important sessions from the row or the row menu.
 - **Active/unread priority and workspace pinning** — a running, unread-completed, or just-read-but-still-open session leads its workspace, and that workspace moves to the top; pinning a session natively also pins its workspace. A manual pin/unpin workspace action is available in the workspace menu.
@@ -61,6 +61,8 @@ With the composer focused and empty, `↑` recalls the previous user message sen
 ### In-session message search
 
 On the chat page, `Ctrl+F` (`⌘F` on macOS) or the header search button opens a search panel for the current session. The search covers user prompts and AI reply text only; reasoning, tool calls, and system context are excluded, and matching is case-insensitive literal text.
+
+The search command is registered with DSH's shortcut manager and appears in Settings → Shortcuts as "Search messages in this session", where it can be viewed, rebound, cleared, or reset to default; the header button tooltip reflects the currently effective keys. Desktop defaults are `Ctrl+F` / `⌘F`. Web profiles stay unbound by default because DSH rejects single-modifier browser shortcuts; assign an allowed combination in the shortcut settings or use the header search button.
 
 The panel appears immediately, right-aligned just below the header search button; indexing and older-history loading run in the background without blocking typing.
 
