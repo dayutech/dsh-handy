@@ -1,7 +1,7 @@
 {
   "name": "dsh-handy",
-  "version": "0.8.7",
-  "description": "DeepSeek Harness Web plugin with per-session notes, a draggable key-information panel, fork inheritance of notes and key information, composer input history, in-session message search, workspace-scoped session groups, highlighting, active/unread session and workspace prioritization, workspace pinning, and bulk close actions for every right-sidebar tab.",
+  "version": "0.12.2",
+  "description": "DeepSeek Harness Web plugin with per-session notes, a centered prompt-template center with integrated key-information management, tweak-before-injection and save-as-new-template, fork inheritance, composer input history, in-session message search, skills management (categorized skills with directory/document editing and zip import), open-in-terminal from the file browser, runnable Markdown code blocks, workspace-scoped session groups, highlighting, active/unread session and workspace prioritization, workspace pinning, and bulk close actions for every right-sidebar tab.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -46,7 +46,9 @@
         "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-ui-sidebar-right",
         "@deepseek-ai/dsh-client-ui-commands",
-        "@deepseek-ai/dsh-api-session-controller"
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-terminal-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
       ],
       "platform": "web"
     }
@@ -60,7 +62,11 @@
     "session",
     "notebook",
     "key-info",
-    "workspace"
+    "workspace",
+    "terminal",
+    "markdown",
+    "templates",
+    "prompt"
   ],
   "repository": {
     "type": "git",
@@ -81,5 +87,8 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }

@@ -10,6 +10,7 @@ function normalizeState(raw) {
     pinnedWorkspaces: {},
     notebooks: {},
     keyInfo: {},
+    promptTemplates: [],
     toast: null,
   };
   if (raw === null || typeof raw !== "object" || Array.isArray(raw))
@@ -188,6 +189,28 @@ function normalizeState(raw) {
       };
     }
   }
+  const promptTemplates = [];
+  if (Array.isArray(raw.promptTemplates)) {
+    const seenTemplateIds = new Set();
+    for (const value of raw.promptTemplates) {
+      if (value === null || typeof value !== "object") continue;
+      const title = typeof value.title === "string" ? value.title.trim() : "";
+      const content = typeof value.content === "string" ? value.content : "";
+      if (title === "" || content.trim() === "") continue;
+      let id = typeof value.id === "string" && value.id !== "" ? value.id : "";
+      if (id === "" || seenTemplateIds.has(id)) id = uid("tpl");
+      seenTemplateIds.add(id);
+      promptTemplates.push({
+        id,
+        title,
+        content,
+        createdAt:
+          typeof value.createdAt === "number" ? value.createdAt : Date.now(),
+        updatedAt:
+          typeof value.updatedAt === "number" ? value.updatedAt : Date.now(),
+      });
+    }
+  }
   return {
     ...base,
     highlights,
@@ -196,6 +219,7 @@ function normalizeState(raw) {
     pinnedWorkspaces,
     notebooks,
     keyInfo,
+    promptTemplates,
     rev: typeof raw.rev === "number" ? raw.rev : 0,
   };
 }
@@ -231,6 +255,7 @@ function persist() {
       pinnedWorkspaces: state.pinnedWorkspaces,
       notebooks: state.notebooks,
       keyInfo: state.keyInfo,
+      promptTemplates: state.promptTemplates,
     };
     globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(saved));
   } catch {

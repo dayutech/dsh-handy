@@ -736,6 +736,133 @@ function makeActions(ctx, t, locale) {
         },
       });
     },
+
+    savePromptTemplate(input) {
+      const title = typeof input?.title === "string" ? input.title.trim() : "";
+      const content = typeof input?.content === "string" ? input.content : "";
+      if (title === "") {
+        say("templates.titleRequired", undefined, "error");
+        return null;
+      }
+      if (content.trim() === "") {
+        say("templates.contentRequired", undefined, "error");
+        return null;
+      }
+      const existingId = typeof input?.id === "string" ? input.id : "";
+      const existing = state.promptTemplates.find(
+        (item) => item.id === existingId,
+      );
+      const now = Date.now();
+      let saved;
+      let promptTemplates;
+      if (existing !== undefined) {
+        saved = { ...existing, title, content, updatedAt: now };
+        promptTemplates = state.promptTemplates.map((item) =>
+          item === existing ? saved : item,
+        );
+      } else {
+        saved = { id: uid("tpl"), title, content, createdAt: now, updatedAt: now };
+        promptTemplates = [...state.promptTemplates, saved];
+      }
+      commit({ promptTemplates });
+      return saved;
+    },
+
+    deletePromptTemplate(templateId) {
+      if (typeof templateId !== "string" || templateId === "") return false;
+      const remaining = state.promptTemplates.filter(
+        (item) => item.id !== templateId,
+      );
+      if (remaining.length === state.promptTemplates.length) return false;
+      commit({ promptTemplates: remaining });
+      return true;
+    },
+
+    insertPromptTemplate(sessionId, content) {
+      if (typeof sessionId !== "string" || sessionId === "") {
+        say("templates.noSession", undefined, "error");
+        return false;
+      }
+      const text = String(content ?? "");
+      if (text.trim() === "") {
+        say("templates.contentRequired", undefined, "error");
+        return false;
+      }
+      try {
+        const conversation = ctx.get("conversation");
+        const input = conversation?.input?.shell?.(sessionId);
+        if (typeof input?.actions?.setDraft !== "function") {
+          say("templates.noComposer", undefined, "error");
+          return false;
+        }
+        const snapshot =
+          input.snapshot ?? input.getSnapshot?.() ?? {};
+        const current =
+          typeof snapshot.draft === "string" ? snapshot.draft : "";
+        const next =
+          current.trim() === ""
+            ? text
+            : `${current.replace(/\s+$/u, "")}\n${text}`;
+        input.actions.setDraft(next);
+        globalThis.setTimeout?.(() => {
+          try {
+            document.querySelector("[data-composer-input]")?.focus?.();
+          } catch {
+            // Focus is best-effort; the draft is already written.
+          }
+        }, 40);
+        return true;
+      } catch (error) {
+        say(
+          "templates.insertFailed",
+          { message: error instanceof Error ? error.message : String(error) },
+          "error",
+        );
+        return false;
+      }
+    },
+
+    async sendPromptTemplate(sessionId, content) {
+      if (typeof sessionId !== "string" || sessionId === "") {
+        say("templates.noSession", undefined, "error");
+        return false;
+      }
+      const body = String(content ?? "").trim();
+      if (body === "") {
+        say("templates.contentRequired", undefined, "error");
+        return false;
+      }
+      const binding = ctx.get("sessions")?.binding?.(sessionId);
+      const session = binding?.session;
+      if (session?.prompt === undefined) {
+        say("templates.noSession", undefined, "error");
+        return false;
+      }
+      try {
+        const result = await session.prompt(
+          [{ type: "text", text: body }],
+          "queue",
+        );
+        if (result?.ok === false) {
+          throw new Error(
+            `${result.error?.code ?? "prompt"}: ${result.error?.message ?? ""}`,
+          );
+        }
+        say("toast.templateSent");
+        return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (
+          message.includes("writer-held") ||
+          message.includes("active write handle")
+        ) {
+          say("keyInfo.sessionInUse", undefined, "error");
+        } else {
+          say("toast.templateFailed", { message }, "error");
+        }
+        return false;
+      }
+    },
   };
   return api;
 }

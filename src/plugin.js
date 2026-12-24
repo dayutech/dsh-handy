@@ -15,7 +15,6 @@ import { GroupMenuItem } from "./menu-items.js";
 import { TabMenuAction } from "./file-tabs.js";
 import { HandyToast } from "./toast.js";
 import { NotebookView } from "./notebook.js";
-import { KeyInfoPanel } from "./key-info.js";
 import { installGroupSidebar, installWorkspaceMenu } from "./groups.js";
 import { installWorkspaceSort } from "./workspace-sort.js";
 import { installForkCopy } from "./fork-copy.js";
@@ -25,6 +24,10 @@ import {
   ConversationSearch,
   ConversationSearchPanel,
 } from "./conversation-search.js";
+import { SkillsButton } from "./skills-manager.js";
+import { PromptTemplatesButton } from "./prompt-templates.js";
+import { installTerminalActions } from "./terminal-runner.js";
+import { installMarkdownRenderer } from "./markdown-runner.js";
 import { forkableTurns, readEntries, formatTime, excerpt } from "./session.js";
 function apply(ctx) {
   injectStyle();
@@ -71,6 +74,8 @@ function apply(ctx) {
   installForkCopy(ctx, actions);
   installComposerHistory(ctx);
   installConversationSearch(ctx, t);
+  installTerminalActions(ctx, actions, t);
+  installMarkdownRenderer(ctx, actions, t);
   ctx.effect(
     () => () => {
       closeActiveMenu();
@@ -177,22 +182,70 @@ function apply(ctx) {
     "dsh-handy: file tab menu entries",
   );
 
-  // The floating key-information panel is mounted by the session header so it
-  // exists only while a session page is visible, never on the welcome screen.
+  // Prompt templates: compact trigger beside the mode selector on the hero
+  // (blank Session) row, and the same picker from the header utilities once
+  // the Session has started.
+  ctx.effect(
+    () =>
+      ctx.slots.inject("conversation.hero.options", () =>
+        ctx.slots.register(
+          {
+            name: "conversation.hero.options",
+            id: "handy-prompt-templates",
+            order: 10,
+            inject: (sessionId) => ({
+              sessionId,
+              variant: "hero",
+              handyActions: actions,
+              t,
+            }),
+          },
+          PromptTemplatesButton,
+        ),
+      ),
+    "dsh-handy: prompt templates hero trigger",
+  );
   ctx.effect(
     () =>
       ctx.slots.inject("conversation.session.header.utilities", () =>
         ctx.slots.register(
           {
             name: "conversation.session.header.utilities",
-            id: "handy-key-info",
-            order: 60,
-            inject: (sessionId) => ({ sessionId, handyActions: actions, t }),
+            id: "handy-prompt-templates",
+            order: 45,
+            inject: (sessionId) => ({
+              sessionId,
+              variant: "header",
+              handyActions: actions,
+              t,
+            }),
           },
-          KeyInfoPanel,
+          PromptTemplatesButton,
         ),
       ),
-    "dsh-handy: key information panel",
+    "dsh-handy: prompt templates header trigger",
+  );
+
+  // Skills manager entry: lists/edits SKILL.md files for the current
+  // workspace through the authenticated host route.
+  ctx.effect(
+    () =>
+      ctx.slots.inject("conversation.session.header.utilities", () =>
+        ctx.slots.register(
+          {
+            name: "conversation.session.header.utilities",
+            id: "handy-skills",
+            order: 50,
+            inject: (sessionId) => ({
+              sessionId,
+              handySkillsContext: ctx,
+              t,
+            }),
+          },
+          SkillsButton,
+        ),
+      ),
+    "dsh-handy: skills manager trigger",
   );
 
   // Header search trigger + the Ctrl/Cmd+F search panel for the current chat.

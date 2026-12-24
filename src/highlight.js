@@ -93,6 +93,7 @@ function installStorageSync(ctx) {
           pinnedWorkspaces: next.pinnedWorkspaces,
           notebooks: next.notebooks,
           keyInfo: next.keyInfo,
+          promptTemplates: next.promptTemplates,
         },
         { persist: false },
       );

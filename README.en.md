@@ -1,16 +1,20 @@
 # dsh-handy
 
-A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-information panel, turn-level forks with notebook/key-information inheritance, workspace-scoped session groups, session highlighting, active/unread session and workspace prioritization, workspace pinning, composer history, in-session message search, and bulk close actions for every right-sidebar tab.
+A DeepSeek Harness Web plugin that adds per-session notes, a key-information entry anchored in the top-right session toolbar, prompt template management and injection, turn-level forks with notebook/key-information inheritance, workspace-scoped session groups, session highlighting, active/unread session and workspace prioritization, workspace pinning, composer history, in-session message search, skills management, open-in-terminal from the file browser, Markdown code-fence Run buttons, and bulk close actions for every right-sidebar tab.
 
 [中文](README.md)
 
 ## Features
 
 - **Per-session notebook** — a `对话 / 轨迹 / 笔记本` view with auto-saved local notes.
-- **Key-information panel** — a draggable per-session panel for targets, SSH/Web/database credentials, and free-form notes. It stays inside the conversation column, follows the column when the right sidebar opens, supports per-item injection, and keeps inject/copy/delete actions visible when an item is collapsed. The collapsed badge can be right-dragged.
-- **Fork inheritance** — native fork and `/fork` copy the source session's notebook and key information, including collapsed-item and panel-position state.
+- **Key information** — integrated into the "Key information" group in the left column of the prompt-template center (no separate header button any more). Edit name/value/note in the right column, copy, delete, add presets, and use "Inject this item" / "Inject all" in started sessions.
+- **Prompt templates** — the trigger sits above the composer beside the mode selector on a new session and moves to a sparkle icon in the top-right toolbar of a started session (visually distinct from the page icon used for Skills). It opens a large centered modal with two columns: template names and key-information items on the left, content on the right. The injection working copy can be fine-tuned without changing the stored template and optionally saved as a new template.
+- **Fork inheritance** — native fork and `/fork` copy the source session's notebook and key information, including collapsed-item state.
 - **Composer history** — `↑` in an empty composer recalls sent messages of the current session; `↓` walks forward and restores the pre-history draft. Editing leaves history mode.
 - **In-session message search** — press `Ctrl+F` (`⌘F` on macOS; changeable in Settings → Shortcuts) on the chat page or use the header search button to find user prompts and AI replies (reasoning excluded), then jump to the matching turn; folded reply groups open automatically.
+- **Skills management** — open the skills button in the session header to list, inspect, create, edit, delete, and toggle user, project, built-in, and custom-provider skills.
+- **Open in terminal from the file browser** — right-click a file or folder in the right-sidebar file browser and choose "Open in terminal"; a right-sidebar terminal tab opens and changes into that folder (for a file: into its parent folder).
+- **Run commands from Markdown code blocks** — `powershell`, `pwsh`, `ps1`, `cmd`, `bat`, `batch`, `bash`, `sh`, and `shell` code fences in right-sidebar Markdown previews get a native-style icon button beside the built-in wrap/copy actions; it opens the matching terminal in the current document's folder, pre-fills the command and waits for the user to press Enter.
 - **Workspace session groups** — logical folders under a workspace, with up to three levels of nesting and drag-to-group support.
 - **Session highlighting** — star important sessions from the row or the row menu.
 - **Active/unread priority and workspace pinning** — a running, unread-completed, or just-read-but-still-open session leads its workspace, and that workspace moves to the top; pinning a session natively also pins its workspace. A manual pin/unpin workspace action is available in the workspace menu; pinned workspace headers carry a soft brand-tinted background.
@@ -24,11 +28,21 @@ The notebook is a third conversation view tab next to the conversation and traje
 
 ### Key-information panel
 
-The key-information panel is hidden behind a key badge in the session header. It stores name/value/note items for targets, SSH, web, and database credentials, plus arbitrary custom items. Items can be collapsed individually or all at once; a collapsed item keeps its inject, copy, and delete actions. Each item has its own inject action, while the footer still injects all items with values.
+Key information is no longer a separate header popover; it lives inside the prompt-template center (see "Prompt templates" below). Open the center and use the "Key information" group in the lower left column: its header shows the item count and a + button that creates a blank item; clicking a listed item switches the right column to its editor.
 
-The expanded panel can be dragged from its header. When collapsed, the badge can be right-dragged to move within the conversation column. Position is remembered per session, follows the column when the right sidebar opens, and resets on title double-click.
+Each item stores a name, value, and optional note for targets, SSH, web, and database credentials, plus arbitrary custom items. The right editor exposes those three fields and writes changes into per-session state immediately; its header offers Copy and Delete (click twice to confirm). Quick-add presets below the fields create a new item of that kind and select it.
 
-Per-item or footer injection sends the selected item(s) and notes to the end of the current session queue; empty values are skipped. If another DSH process owns the session write handle, injection reports that the session is in use instead of failing silently. Values are plain local storage data and are only sent when you click inject.
+In started sessions the editor footer offers "Inject this item" (only the selected item) and "Inject all (n)" (all items with values); in a new blank session key information can still be edited, saved, and extended with presets, but injection buttons stay hidden until the session starts. Injection sends the selected item(s) and notes to the end of the current session queue; empty values are skipped. If another DSH process owns the session write handle, injection reports that the session is in use instead of failing silently. Values are plain local storage data and are only sent when you click inject. Legacy panel-position and per-item collapsed fields remain in stored state for compatibility but are no longer used by the UI.
+
+### Prompt templates
+
+On a new (blank) session, a "Prompt templates" chip is rendered above the composer beside the workspace and mode selectors; once the session has started, the entry moves to a sparkle icon in the session header's top-right utilities (left of the skills and search icons; the Skills entry keeps its page/lines glyph, so the two icons are distinct). The header icon shows a count badge when templates exist. Both locations open the same large modal, centered on screen over a dim backdrop with a maximum width of 980px and a maximum height of 680px. It closes via ×, Escape, clicking the backdrop, or clicking the trigger again.
+
+The modal always has two columns. The left column (~250px) lists searchable template names only (no content mixing) and, below them, the current session's key-information items with a count and a + button. The right column shows the selected template's content or the selected key-information editor; with nothing selected it shows a placeholder and a "New template" button.
+
+Templates: the + next to the left column's "Prompt templates" header opens a create form; "Edit original" in the right column opens the edit form for the stored template's title and content; "Delete template" requires a second confirming click. Both title and content are required.
+
+Fine-tuning before injection: selecting a template shows a large editor containing a working copy of the template. Edits update only this working copy — the stored template stays untouched — and a "Tweaked" badge with a "Restore original" button appears. "Fill" writes the current working copy into the current session's composer draft (replacing an empty draft or appending with a newline when text already exists) and focuses the input; "Send" (started sessions only) injects the working copy as a user message into the session queue. Only "Edit original" changes the stored template. "Save as new template" expands a title input (default: the original title plus "copy") with confirm/cancel; confirming stores the current working copy as an independent new template and selects it while the original title and content stay unchanged. It also works without tweaks to duplicate a template. New sessions offer management, tweaking, save-as-new, and Fill; only started sessions offer Send and key-information injection, to avoid accidental sends. Failures such as a busy session are reported by toast. Templates are stored in the plugin's local `dsh.handy.v1` state under `promptTemplates` and sync across tabs of the same browser; forks do not duplicate the template list.
 
 ### Fork inheritance
 
@@ -70,6 +84,32 @@ The panel appears immediately, right-aligned just below the header search button
 
 Results are listed in conversation order with the role (You / AI), turn, and a highlighted snippet. `Enter` moves to the next result, `Shift+Enter` to the previous one, clicking a result jumps directly, and `Esc` or the close button dismisses the panel. Navigation uses DSH's turn navigator, automatically opens a folded reply group, and highlights the target message and occurrences. Earlier history is loaded as needed while the panel shows progress. Search reads the current session log without changing it or writing persistent state.
 
+### Skills management
+
+The skills button in the session header opens a modal listing the skills visible to the current session, separated into **User**, **Project**, and **Built-in** tabs with per-tab counts so user skills are never mixed with built-in skills; search filters within the active tab. Sources include user skills (`~/.dsh/skills`, `~/.agents/skills`), project skills (`.dsh/skills` and `.agents/skills` under the nearest `.git` root), and registry-provided built-in/custom/runtime skills.
+
+Selecting a skill loads its whole directory as a file tree (folders first, multi-level hierarchy preserved). Folders can be clicked to expand or collapse (`▾` / `▸`). Every text document inside the directory can be viewed and edited — not only `SKILL.md`: `references/guide.md`, `references/deep/notes.txt`, `scripts/run.sh`, and so on. Save writes back to the original file; Revert discards unsaved edits.
+
+Tree actions live in a right-click context menu, not a top toolbar. Right-click a folder to create a document or subfolder inside it, or delete that folder; right-click a file to create a document or folder beside it in the same directory, or delete that file; right-click the blank tree area or its title to create at the skill root. Creating only asks for a name in a small prompt (no full path needed). A document name without an extension gets `.md`; the new document is created empty, opens in the right editor, and receives focus so you can type immediately and hit Save. New folders appear under the level where they were created. Deleting a folder, document, or skill requires a second confirming click on the menu item (folder deletion is recursive). `SKILL.md` can be edited but not deleted as a regular document; right-clicking it offers "Delete skill". Binary files (images, archives, executables) and documents over 1 MB are listed by name only and are not editable as text.
+
+Creating a skill only asks for the scope (user or project), a kebab-case name, and a description. On creation DSH generates `SKILL.md`, selects the new skill, and opens `SKILL.md` in the right editor with focus, ready for you to type the body and Save. Folders and reference documents are then added from the directory tree with the right-click flow above.
+
+For writable skills the right editor shows one action row: "Revert", "Save", "Delete document", and "Delete skill". These are not duplicates: "Delete document" removes only the currently open non-`SKILL.md` document, while "Delete skill" deletes the entire skill (directory, all reference documents, and `SKILL.md`). Revert and Save affect only the open document. Built-in/custom provider skills are read-only: these actions are hidden and their documents cannot be edited.
+
+The "Import .zip" button in the skills modal header is separate from new-skill creation. The archive must be created by packing a whole skill directory — one top-level folder (for example `my-skill/SKILL.md`) that may carry `references/`, `scripts/`, `assets/` and other resources with their directory hierarchy and binary contents preserved. An archive that only packs the standalone `SKILL.md` file (SKILL.md at the archive root) is rejected. Import validates frontmatter, skill name, and path safety (rejecting traversal, symlinks, encrypted or corrupt entries), never overwrites an existing same-name skill, and installs into the scope selected in the import pane (user or project). Archive size limit is 8 MB.
+
+The detail view toggles "Model can auto-invoke" (`disable-model-invocation` frontmatter) and "User can invoke (/name)" (`user-invocable`). Same-name skills shadowed by another source are marked, and invalid frontmatter reports the specific error.
+
+The browser half talks to an authenticated owner-only `/handy-skills` route registered on DSH's local web server by the plugin's Host half.
+
+### Open in terminal and runnable Markdown code blocks
+
+Right-click a directory or file in DSH's right-sidebar file browser to find "Open in terminal". A directory opens a terminal already inside that directory; a file is resolved to its absolute path and the terminal enters the file's parent directory. The terminal is DSH's own right-sidebar terminal tab (no separate console window) using DSH's currently selected default shell (for example PowerShell 7, Windows PowerShell, or cmd).
+
+When a `.md` or `.markdown` document is opened through the right-sidebar file preview, code fences typed as `powershell`, `pwsh`, `ps1`, `cmd`, `bat`, `batch`, `bash`, `sh`, or `shell` get an extra icon button inside the block's own toolbar, placed left of the renderer's built-in Wrap and Copy icon buttons and styled with the same geometry and tokens (14 px play icon, 24×24 transparent ghost button, native secondary label colour, native hover background, native Tooltip with the short title "Run" / "Starting…", inside the same sticky header). PowerShell fences use Windows PowerShell, `pwsh` uses PowerShell 7 (falling back to the other if missing), `cmd` uses cmd, and bash-family fences use Git Bash or another detected bash; other languages such as python, javascript, or json get no button.
+
+Clicking the Run icon opens a terminal tab of the matching type via DSH's `webTerminals` service, waits until it accepts input, first sends a `cd` command to enter **the current Markdown document's own directory**, then after a short pause types the fence's command onto the prompt **without pressing Enter**; you review it and press Enter yourself. If the document's Host absolute path is not resolved yet, no `cd` is sent and the command is typed in the Session's default directory. While starting, the button is disabled with a pulse on its icon. The `cd` command is shell-specific: PowerShell/pwsh uses `Set-Location -LiteralPath '…'`, cmd uses `cd /d "…"`, and bash uses the Git Bash POSIX path form `cd -- '…'`, with spaces and single quotes escaped. Single-line commands are typed verbatim. Bash-family multi-line commands are sent with bracketed paste so newlines stay in the editing buffer; PowerShell multi-line commands use backtick line continuation. Multi-line `cmd` blocks are refused with a toast asking you to make them a single line. Git Bash detection: on Windows the Host half probes the standard Git for Windows install locations (`Program Files\Git\bin\bash.exe`, `usr\bin\bash.exe`, `%LOCALAPPDATA%\Programs\Git\...`, Scoop's git directory, and `bin\bash.exe` under any Git root found through `git.exe` on PATH) and temporarily adds the found path to `terminalController.config.shellCandidates` so DSH's own shell discovery and validation accepts it (removed on unload). If no Git Bash/bash is found, a toast asks you to install Git for Windows or make Git Bash available in a standard install directory or on PATH, and no terminal opens. Missing PowerShell/cmd or a terminal readiness timeout is also reported by toast.
+
 ## Screenshots
 
 ![Per-session notebook](assets/screenshot-notebook.png)
@@ -107,9 +147,9 @@ Restart the matching DSH process and refresh the Web page.
 
 ## Data and security
 
-- Notebook, key information, and manual workspace pins are stored in the browser's `localStorage` under `dsh.handy.v1`.
+- Notebook, prompt templates, key information, and manual workspace pins are stored in the browser's `localStorage` under `dsh.handy.v1`.
 - Key-information values are **plain text** and may contain credentials. Do not use a shared browser profile for secrets.
-- "Inject again" sends the values as a user message into the current session; only do this in an environment allowed to handle them.
+- "Inject this item" and "Inject all" send values as user messages into the current session; only do this in an environment allowed to handle them.
 - Fork inheritance wraps `sessions.fork` to copy local notebook/key-information state into the child session.
 - The plugin does not send this local state over its own network requests.
 

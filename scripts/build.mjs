@@ -44,6 +44,6 @@ await build({
   format: "esm",
   platform: "node",
   target: ["node18"],
-  external: ["@deepseek-ai/*"],
+  external: ["@deepseek-ai/*", "yaml"],
   logLevel: "info",
 });
