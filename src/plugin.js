@@ -20,6 +20,11 @@ import { installGroupSidebar, installWorkspaceMenu } from "./groups.js";
 import { installWorkspaceSort } from "./workspace-sort.js";
 import { installForkCopy } from "./fork-copy.js";
 import { installComposerHistory } from "./composer-history.js";
+import {
+  installConversationSearch,
+  ConversationSearch,
+  ConversationSearchPanel,
+} from "./conversation-search.js";
 import { forkableTurns, readEntries, formatTime, excerpt } from "./session.js";
 function apply(ctx) {
   injectStyle();
@@ -38,8 +43,34 @@ function apply(ctx) {
   installGroupSidebar(ctx, actions, t, locale);
   installWorkspaceMenu(ctx, actions, t);
   installWorkspaceSort(ctx);
+  ctx.inject(["contextMenus"], (menuCtx) => {
+    menuCtx.effect(() => {
+      const contextMenus = menuCtx.get("contextMenus");
+      if (typeof contextMenus?.register !== "function") return () => {};
+      return contextMenus.register({
+        id: "workspace.handyPin",
+        target: "workspace",
+        order: 80,
+        observe: () =>
+          [store, menuCtx.get("workspaces")?.list].filter(Boolean),
+        resolve: ({ workspaceId }) => {
+          const pinned =
+            store.getSnapshot().pinnedWorkspaces?.[workspaceId] !== undefined;
+          return [
+            {
+              id: "handy-pin-workspace",
+              label: t(pinned ? "workspace.unpin" : "workspace.pin"),
+              icon: { key: pinned ? "workspace.unpin" : "workspace.pin" },
+              run: () => actions.toggleWorkspacePin(workspaceId),
+            },
+          ];
+        },
+      });
+    }, "dsh-handy: workspace pin menu action");
+  });
   installForkCopy(ctx, actions);
   installComposerHistory(ctx);
+  installConversationSearch(ctx);
   ctx.effect(
     () => () => {
       closeActiveMenu();
@@ -162,6 +193,46 @@ function apply(ctx) {
         ),
       ),
     "dsh-handy: key information panel",
+  );
+
+  // Header search trigger + the Ctrl/Cmd+F search panel for the current chat.
+  ctx.effect(
+    () =>
+      ctx.slots.inject("conversation.session.header.utilities", () =>
+        ctx.slots.register(
+          {
+            name: "conversation.session.header.utilities",
+            id: "handy-search",
+            order: 55,
+            inject: (sessionId) => ({
+              sessionId,
+              handySearchContext: ctx,
+              t,
+            }),
+          },
+          ConversationSearch,
+        ),
+      ),
+    "dsh-handy: conversation search trigger",
+  );
+
+  // The search panel is mounted globally so it renders even if a particular
+  // Session header delays or omits the trigger, and so it can be positioned
+  // next to the trigger button across layouts.
+  ctx.effect(
+    () =>
+      ctx.slots.inject("shell.overlay", () =>
+        ctx.slots.register(
+          {
+            name: "shell.overlay",
+            id: "handy-search-panel",
+            order: 60,
+            inject: () => ({ handySearchContext: ctx, t }),
+          },
+          ConversationSearchPanel,
+        ),
+      ),
+    "dsh-handy: conversation search panel",
   );
 
   // A single global toast for fork/group/highlight feedback.

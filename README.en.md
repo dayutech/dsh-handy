@@ -1,6 +1,6 @@
 # dsh-handy
 
-A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-information panel, turn-level forks with notebook/key-information inheritance, workspace-scoped session groups, session highlighting, running-workspace prioritization, composer history, and bulk close actions for every right-sidebar tab.
+A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-information panel, turn-level forks with notebook/key-information inheritance, workspace-scoped session groups, session highlighting, active/unread session and workspace prioritization, workspace pinning, composer history, in-session message search, and bulk close actions for every right-sidebar tab.
 
 [中文](README.md)
 
@@ -10,9 +10,10 @@ A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-infor
 - **Key-information panel** — a draggable per-session panel for targets, SSH/Web/database credentials, and free-form notes. It stays inside the conversation column, follows the column when the right sidebar opens, supports per-item injection, and keeps inject/copy/delete actions visible when an item is collapsed. The collapsed badge can be right-dragged.
 - **Fork inheritance** — native fork and `/fork` copy the source session's notebook and key information, including collapsed-item and panel-position state.
 - **Composer history** — `↑` in an empty composer recalls sent messages of the current session; `↓` walks forward and restores the pre-history draft. Editing leaves history mode.
+- **In-session message search** — press `Ctrl+F` (`⌘F` on macOS) on the chat page or use the header search button to find user prompts and AI replies (reasoning excluded), then jump to the matching turn; folded reply groups open automatically.
 - **Workspace session groups** — logical folders under a workspace, with up to three levels of nesting and drag-to-group support.
 - **Session highlighting** — star important sessions from the row or the row menu.
-- **Running-workspace priority** — workspaces with a running session or running subagent move to the top and use a blue running spinner.
+- **Active/unread priority and workspace pinning** — a running, unread-completed, or just-read-but-still-open session leads its workspace, and that workspace moves to the top; pinning a session natively also pins its workspace. A manual pin/unpin workspace action is available in the workspace menu.
 - **Right-sidebar tab bulk close** — close current, left, right, or all tabs for every tab kind; the dock's built-in close menu row is hidden in favor of the plugin action.
 
 ## Feature details
@@ -41,9 +42,13 @@ Groups are logical folders under one workspace, not real directories. They suppo
 
 A row star or the row menu's "mark as important" action adds a colored gradient surface and left edge bar to a session. The state is local and synchronized between browser windows. It does not alter session content or archive status.
 
-### Running workspace priority
+### Active/unread priority, workspace pinning, and green running indicator
 
-A workspace containing a running session or a running subagent of one of its sessions is promoted to the top of the sidebar. Multiple running workspaces keep the host's relative order, and the normal host order returns when the runs finish. The running spinner is blue with a small glow; this is a display change only.
+A running session or one of its running subagents, and a session with an unread completion, lead their workspace; a workspace containing any of them is promoted to the top of the sidebar. When a run finishes, the session and its workspace stay promoted while the result is unread. They also stay promoted while the user reads the result in the current view, and return to their original positions after the user leaves that session.
+
+Using DSH's native session pin also promotes the session's workspace to the top. Unpinning the session lets the workspace fall back to its normal order unless it is still active, unread, or manually pinned. The workspace row's `…` or right-click menu offers "Pin workspace" / "Unpin workspace"; manual pins are browser-local and independent of native session pins.
+
+Multiple promoted workspaces keep the host's relative order, and ordinary sessions keep DSH's order. The running spinner is green with a small glow; this is a display change only.
 
 ### Right-sidebar tab close
 
@@ -52,6 +57,14 @@ Right-click any dock tab for close current, close left, close right, or close al
 ### Composer history
 
 With the composer focused and empty, `↑` recalls the previous user message sent in the current session; `↓` walks forward again. The recalled text lands in the composer and stays editable. In a multi-line message the arrows first move the caret between lines and only switch history at the first or last line. Pressing `↓` past the newest message, or `Esc`, restores the draft that was there before history browsing started. Typing, pasting, or an IME burst leaves history mode so the edit is never overwritten, and a draft carrying attachments or references is not treated as an empty prompt. History comes from the session event log, so it survives a reload; only real user prompts are included, consecutive duplicates collapse, and the newest 100 are kept.
+
+### In-session message search
+
+On the chat page, `Ctrl+F` (`⌘F` on macOS) or the header search button opens a search panel for the current session. The search covers user prompts and AI reply text only; reasoning, tool calls, and system context are excluded, and matching is case-insensitive literal text.
+
+The panel appears immediately, right-aligned just below the header search button; indexing and older-history loading run in the background without blocking typing.
+
+Results are listed in conversation order with the role (You / AI), turn, and a highlighted snippet. `Enter` moves to the next result, `Shift+Enter` to the previous one, clicking a result jumps directly, and `Esc` or the close button dismisses the panel. Navigation uses DSH's turn navigator, automatically opens a folded reply group, and highlights the target message and occurrences. Earlier history is loaded as needed while the panel shows progress. Search reads the current session log without changing it or writing persistent state.
 
 ## Screenshots
 
@@ -90,7 +103,7 @@ Restart the matching DSH process and refresh the Web page.
 
 ## Data and security
 
-- Notebook and key information are stored in the browser's `localStorage` under `dsh.handy.v1`.
+- Notebook, key information, and manual workspace pins are stored in the browser's `localStorage` under `dsh.handy.v1`.
 - Key-information values are **plain text** and may contain credentials. Do not use a shared browser profile for secrets.
 - "Inject again" sends the values as a user message into the current session; only do this in an environment allowed to handle them.
 - Fork inheritance wraps `sessions.fork` to copy local notebook/key-information state into the child session.

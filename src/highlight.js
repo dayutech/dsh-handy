@@ -90,6 +90,7 @@ function installStorageSync(ctx) {
           highlights: next.highlights,
           groups: next.groups,
           forks: next.forks,
+          pinnedWorkspaces: next.pinnedWorkspaces,
           notebooks: next.notebooks,
           keyInfo: next.keyInfo,
         },

@@ -502,9 +502,21 @@ const CSS = `
 .hy-modal-actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
 .hy-modal-error { margin-top: 7px; color: var(--hy-danger); font-size: 11px; line-height: 16px; min-height: 16px; }
 .hy-modal .hy-input { width: 100%; margin-top: 12px; }
+[data-handy-running="true"] [data-state="ongoing"],
 [data-handy-running="true"] svg[data-state="ongoing"] {
-  color: #2563eb !important;
-  filter: drop-shadow(0 0 3px rgba(37, 99, 235, .45));
+  color: #22c55e !important;
+  filter: drop-shadow(0 0 3px rgba(34, 197, 94, .45));
+}
+/* DSH 0.3 renders the running indicator as a span[data-state="ongoing"]
+   containing a rotating rotor. Keep that rotation explicit so it still
+   turns when the host's reduced-motion media query disables animations. */
+[data-handy-running="true"] [data-state="ongoing"] > span:nth-child(2) {
+  animation: dsh-handy-running-rotate 1.5s linear infinite !important;
+  will-change: transform !important;
+}
+@keyframes dsh-handy-running-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 [data-handy-highlight="true"] {
   background: linear-gradient(90deg, color-mix(in srgb, var(--hy-brand) 15%, transparent), transparent 72%) !important;
@@ -810,6 +822,192 @@ body[data-ds-dark-theme] .hy-dashboard { background: var(--dsw-specific-conversa
 .hy-key-inject:hover:not(:disabled) { filter: brightness(1.06); }
 .hy-key-inject:disabled { opacity: .45; cursor: default; }
 .hy-key-local { text-align: center; color: var(--hy-text-3); font-size: 10px; }
+.hy-search-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--hy-text-2);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.hy-search-trigger:hover, .hy-search-trigger[aria-expanded="true"] {
+  background: var(--hy-hover);
+  color: var(--hy-text);
+}
+.hy-search-panel {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hy-border);
+  border-radius: 14px;
+  background: var(--hy-bg);
+  color: var(--hy-text);
+  box-shadow: 0 16px 44px rgba(0,0,0,.20);
+  font-family: var(--dsw-font-family, ui-sans-serif, system-ui, sans-serif);
+  overflow: hidden;
+}
+.hy-search-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 8px 11px;
+}
+.hy-search-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--hy-text-3);
+}
+.hy-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hy-text);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 4px;
+}
+.hy-search-input::placeholder { color: var(--hy-text-3); }
+.hy-search-input::-webkit-search-cancel-button { display: none; }
+.hy-search-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--hy-text-3);
+  font-size: 11px;
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hy-search-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--hy-brand) 30%, transparent);
+  border-top-color: var(--hy-brand);
+  border-radius: 50%;
+  animation: hy-search-spin .8s linear infinite;
+}
+@keyframes hy-search-spin { to { transform: rotate(360deg); } }
+.hy-search-nav {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--hy-text-2);
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+}
+.hy-search-nav:hover:not(:disabled) {
+  background: var(--hy-hover);
+  color: var(--hy-text);
+}
+.hy-search-nav:disabled { opacity: .35; cursor: default; }
+.hy-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(360px, 50vh);
+  overflow: auto;
+  padding: 4px 6px 6px;
+  border-top: 1px solid var(--hy-border-soft);
+}
+.hy-search-result {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--hy-text);
+  text-align: left;
+  font: inherit;
+  padding: 8px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hy-search-result:hover { background: var(--hy-hover); }
+.hy-search-result[data-active="true"] {
+  background: color-mix(in srgb, var(--hy-brand) 13%, transparent);
+  box-shadow: inset 2px 0 0 var(--hy-brand);
+}
+.hy-search-result-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 15px;
+  color: var(--hy-text-3);
+}
+.hy-search-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--hy-bg-soft);
+  color: var(--hy-text-2);
+}
+.hy-search-role[data-role="user"] { color: var(--hy-brand); }
+.hy-search-role[data-role="assistant"] { color: #16a34a; }
+.hy-search-turn { font-weight: 500; }
+.hy-search-count { margin-left: auto; }
+.hy-search-snippet {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--hy-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.hy-search-snippet mark {
+  background: #fde68a;
+  color: #1f2328;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+.hy-search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px 8px;
+  border-top: 1px solid var(--hy-border-soft);
+  color: var(--hy-text-3);
+  font-size: 10px;
+  line-height: 15px;
+}
+.hy-search-hint { min-width: 0; }
+.hy-search-warning { color: var(--hy-warn); }
+.hy-search-total { white-space: nowrap; }
+.hy-search-hit {
+  outline: 2px solid color-mix(in srgb, var(--hy-brand) 65%, transparent);
+  outline-offset: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--hy-brand) 10%, transparent);
+}
+::highlight(handy-conversation-search) {
+  background-color: #fde68a;
+  color: #111827;
+}
 @media (max-width: 720px) {
   .hy-notebook { padding: 16px 14px 18px; }
   .hy-key-panel { max-height: calc(100vh - 120px); }
@@ -825,11 +1023,15 @@ body[data-ds-dark-theme] .hy-dashboard { background: var(--dsw-specific-conversa
 function injectStyle() {
   if (typeof document === "undefined") return;
   const key = "dsh-handy/global.css";
-  if (
-    document.querySelector(`style[data-plugin-css=${JSON.stringify(key)}]`) !==
-    null
-  )
+  const existing = document.querySelector(
+    `style[data-plugin-css=${JSON.stringify(key)}]`,
+  );
+  if (existing !== null) {
+    // DSH 0.3 no longer removes earlier-preset plugin style tags during live
+    // replacement, so refresh the existing tag instead of keeping stale CSS.
+    if (existing.textContent !== CSS) existing.textContent = CSS;
     return;
+  }
   const tag = document.createElement("style");
   tag.dataset.plugin = "dsh-handy";
   tag.dataset.pluginCss = key;

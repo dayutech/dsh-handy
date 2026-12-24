@@ -183,6 +183,16 @@ function makeActions(ctx, t, locale) {
       say(active ? "toast.highlightOff" : "toast.highlightOn");
     },
 
+    toggleWorkspacePin(workspaceId) {
+      if (typeof workspaceId !== "string" || workspaceId === "") return;
+      const pinnedWorkspaces = { ...(state.pinnedWorkspaces ?? {}) };
+      const active = pinnedWorkspaces[workspaceId] !== undefined;
+      if (active) delete pinnedWorkspaces[workspaceId];
+      else pinnedWorkspaces[workspaceId] = { at: Date.now() };
+      commit({ pinnedWorkspaces });
+      say(active ? "toast.workspaceUnpinned" : "toast.workspacePinned");
+    },
+
     setNotebook(sessionId, text) {
       if (typeof sessionId !== "string" || sessionId === "") return;
       const notebooks = { ...(state.notebooks ?? {}) };

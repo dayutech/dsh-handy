@@ -341,15 +341,22 @@ function installGroupSidebar(ctx, actions, t, locale) {
         const groups = activeGroups.filter(
           (group) => group.workspaceId === workspaceId,
         );
-        const span = row.parentElement;
-        const section = span?.parentElement;
-        if (
-          span === null ||
-          span === undefined ||
-          section === null ||
-          section === undefined
-        )
-          continue;
+        // The Workspace row is wrapped by a HoverCard span. Insert the group
+        // layer into the real group section (row -> hover span -> section) so
+        // it moves with the Workspace section and stays below the header.
+        const section = row.parentElement?.parentElement ?? row.parentElement;
+        if (section === null || section === undefined) continue;
+        const placeLayer = (container) => {
+          const overflow = [...section.children].find((child) =>
+            child.getAttribute?.("data-row-key")?.startsWith("overflow:"),
+          );
+          if (
+            container.parentElement !== section ||
+            container.nextElementSibling !== (overflow ?? null)
+          ) {
+            section.insertBefore(container, overflow ?? null);
+          }
+        };
 
         if (groups.length === 0) {
           const existing = layers.get(workspaceId);
@@ -373,7 +380,7 @@ function installGroupSidebar(ctx, actions, t, locale) {
           }
           const container = document.createElement("div");
           container.setAttribute("data-handy-group-layer", workspaceId);
-          section.insertBefore(container, span.nextSibling);
+          placeLayer(container);
           const root = mountReactRoot(container);
           if (root === null) {
             container.remove();
@@ -381,12 +388,7 @@ function installGroupSidebar(ctx, actions, t, locale) {
           }
           layer = { container, root };
           layers.set(workspaceId, layer);
-        } else if (
-          layer.container.previousElementSibling !== span ||
-          layer.container.parentElement !== section
-        ) {
-          section.insertBefore(layer.container, span.nextSibling);
-        }
+        } else placeLayer(layer.container);
 
         const visible = row.getAttribute("aria-expanded") === "true";
         if (layer.container.style.display !== (visible ? "" : "none")) {
@@ -445,8 +447,7 @@ function installGroupSidebar(ctx, actions, t, locale) {
         const sessionId = row
           .getAttribute("data-row-key")
           ?.slice("session:".length);
-        const span = row.parentElement;
-        if (span === null || span === undefined) continue;
+        const host = row.parentElement ?? row;
         if (
           !row.hasAttribute("data-handy-draggable") &&
           typeof sessionId === "string"
@@ -471,7 +472,7 @@ function installGroupSidebar(ctx, actions, t, locale) {
         }
         if (row.draggable !== true) row.draggable = true;
         const desired = grouped.has(sessionId) ? "none" : "";
-        if (span.style.display !== desired) span.style.display = desired;
+        if (host.style.display !== desired) host.style.display = desired;
       }
     };
 

@@ -7,6 +7,7 @@
  */
 import React from "react";
 import * as ReactDOMNamespace from "react-dom";
+import { createPortal as createPortalFromReactDOM } from "react-dom";
 import { createRoot as createRootClient } from "react-dom/client";
 import * as primitivesNamespace from "@deepseek-ai/dsh-client-ui-primitives";
 
@@ -26,6 +27,7 @@ export const {
 export const primitives = primitivesNamespace;
 export const ReactDOM = ReactDOMNamespace;
 export const ReactDOMClient = { createRoot: createRootClient };
+export const createPortal = createPortalFromReactDOM;
 
 export let handyT = (key) => key;
 export function setHandyT(translate) {

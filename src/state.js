@@ -7,6 +7,7 @@ function normalizeState(raw) {
     highlights: {},
     groups: [],
     forks: {},
+    pinnedWorkspaces: {},
     notebooks: {},
     keyInfo: {},
     toast: null,
@@ -174,11 +175,25 @@ function normalizeState(raw) {
       };
     }
   }
+  const pinnedWorkspaces = {};
+  if (
+    raw.pinnedWorkspaces !== null &&
+    typeof raw.pinnedWorkspaces === "object" &&
+    !Array.isArray(raw.pinnedWorkspaces)
+  ) {
+    for (const [workspaceId, value] of Object.entries(raw.pinnedWorkspaces)) {
+      if (typeof workspaceId !== "string" || workspaceId === "") continue;
+      pinnedWorkspaces[workspaceId] = {
+        at: typeof value?.at === "number" ? value.at : Date.now(),
+      };
+    }
+  }
   return {
     ...base,
     highlights,
     groups,
     forks,
+    pinnedWorkspaces,
     notebooks,
     keyInfo,
     rev: typeof raw.rev === "number" ? raw.rev : 0,
@@ -213,6 +228,7 @@ function persist() {
       highlights: state.highlights,
       groups: state.groups,
       forks: state.forks,
+      pinnedWorkspaces: state.pinnedWorkspaces,
       notebooks: state.notebooks,
       keyInfo: state.keyInfo,
     };
