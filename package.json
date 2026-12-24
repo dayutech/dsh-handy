@@ -1,6 +1,6 @@
 {
   "name": "dsh-handy",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "DeepSeek Harness Web plugin with per-session notes, a draggable key-information panel, fork inheritance of notes and key information, composer input history, in-session message search, workspace-scoped session groups, highlighting, active/unread session and workspace prioritization, workspace pinning, and bulk close actions for every right-sidebar tab.",
   "type": "module",
   "main": "lib/index.js",

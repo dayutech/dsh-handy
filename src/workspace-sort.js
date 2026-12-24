@@ -179,10 +179,25 @@ export function installWorkspaceSort(ctx) {
 
     const syncWorkspaces = (workspaces) => {
       const workspaceItems = workspaces?.items ?? [];
+      const pinnedSessionIds = workspaces?.pinnedSessionIds ?? [];
+      const manualPinned = Object.keys(state.pinnedWorkspaces ?? {});
+      const pinnedSessionSet = new Set(pinnedSessionIds);
+      const manualPinnedSet = new Set(manualPinned);
+      const pinnedWorkspaceIds = new Set();
+      for (const workspace of workspaceItems) {
+        if (
+          manualPinnedSet.has(workspace.workspaceId) ||
+          workspace.sessionIds.some((sessionId) =>
+            pinnedSessionSet.has(sessionId),
+          )
+        ) {
+          pinnedWorkspaceIds.add(workspace.workspaceId);
+        }
+      }
       const target = prioritizedWorkspaceIds(workspaceItems, {
         attended: new Set(attention.ids()),
-        pinnedSessionIds: workspaces?.pinnedSessionIds ?? [],
-        pinnedWorkspaces: Object.keys(state.pinnedWorkspaces ?? {}),
+        pinnedSessionIds,
+        pinnedWorkspaces: manualPinned,
       });
       const rank = new Map(target.map((id, index) => [id, index]));
       const groups = new Map();
@@ -193,6 +208,13 @@ export function installWorkspaceSort(ctx) {
         const workspaceId = row
           .getAttribute("data-row-key")
           ?.slice("workspace:".length);
+        if (typeof workspaceId === "string" && workspaceId !== "") {
+          if (pinnedWorkspaceIds.has(workspaceId)) {
+            row.setAttribute("data-handy-workspace-pinned", "true");
+          } else {
+            row.removeAttribute("data-handy-workspace-pinned");
+          }
+        }
         const slot = workspaceSlot(row);
         const section = slot?.section;
         const parent = slot?.parent;
@@ -278,6 +300,11 @@ export function installWorkspaceSort(ctx) {
       previousAttended.clear();
       for (const row of document.querySelectorAll("[data-handy-running]")) {
         row.removeAttribute("data-handy-running");
+      }
+      for (const row of document.querySelectorAll(
+        "[data-handy-workspace-pinned]",
+      )) {
+        row.removeAttribute("data-handy-workspace-pinned");
       }
     };
   }, "dsh-handy: active and pinned sidebar order");

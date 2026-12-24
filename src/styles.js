@@ -518,6 +518,22 @@ const CSS = `
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+/* Pinned Workspaces keep a soft brand tint on their header row so they can
+   be told apart from running/unread Workspaces, which only visit the top. */
+[data-row-key^="workspace:"][data-handy-workspace-pinned="true"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hy-brand) 9%, transparent),
+    color-mix(in srgb, var(--hy-brand) 4%, transparent)
+  ) !important;
+}
+[data-row-key^="workspace:"][data-handy-workspace-pinned="true"]:hover {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hy-brand) 13%, transparent),
+    color-mix(in srgb, var(--hy-brand) 7%, transparent)
+  ) !important;
+}
 [data-handy-highlight="true"] {
   background: linear-gradient(90deg, color-mix(in srgb, var(--hy-brand) 15%, transparent), transparent 72%) !important;
   box-shadow: inset 2px 0 0 var(--hy-brand);

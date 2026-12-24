@@ -13,7 +13,7 @@ A DeepSeek Harness Web plugin that adds per-session notes, a draggable key-infor
 - **In-session message search** — press `Ctrl+F` (`⌘F` on macOS; changeable in Settings → Shortcuts) on the chat page or use the header search button to find user prompts and AI replies (reasoning excluded), then jump to the matching turn; folded reply groups open automatically.
 - **Workspace session groups** — logical folders under a workspace, with up to three levels of nesting and drag-to-group support.
 - **Session highlighting** — star important sessions from the row or the row menu.
-- **Active/unread priority and workspace pinning** — a running, unread-completed, or just-read-but-still-open session leads its workspace, and that workspace moves to the top; pinning a session natively also pins its workspace. A manual pin/unpin workspace action is available in the workspace menu.
+- **Active/unread priority and workspace pinning** — a running, unread-completed, or just-read-but-still-open session leads its workspace, and that workspace moves to the top; pinning a session natively also pins its workspace. A manual pin/unpin workspace action is available in the workspace menu; pinned workspace headers carry a soft brand-tinted background.
 - **Right-sidebar tab bulk close** — close current, left, right, or all tabs for every tab kind; the dock's built-in close menu row is hidden in favor of the plugin action.
 
 ## Feature details
@@ -47,6 +47,8 @@ A row star or the row menu's "mark as important" action adds a colored gradient 
 A running session or one of its running subagents, and a session with an unread completion, lead their workspace; a workspace containing any of them is promoted to the top of the sidebar. When a run finishes, the session and its workspace stay promoted while the result is unread. They also stay promoted while the user reads the result in the current view, and return to their original positions after the user leaves that session.
 
 Using DSH's native session pin also promotes the session's workspace to the top. Unpinning the session lets the workspace fall back to its normal order unless it is still active, unread, or manually pinned. The workspace row's `…` or right-click menu offers "Pin workspace" / "Unpin workspace"; manual pins are browser-local and independent of native session pins.
+
+Pinned workspaces (manual pins, or workspaces containing a natively pinned session) show a soft brand-tinted gradient on the workspace header row, distinguishing them from ordinary workspaces and from workspaces promoted only temporarily by running/unread activity. Unpinning restores the plain appearance.
 
 Multiple promoted workspaces keep the host's relative order, and ordinary sessions keep DSH's order. The running spinner is green with a small glow; this is a display change only.
 
